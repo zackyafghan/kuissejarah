@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kronik Kejayaan Nusantara — Petualangan Sejarah Interaktif</title>
+  <!-- Google Fonts: Cinzel (Judul Klasik), Lora (Narasi Manuskrip), Plus Jakarta Sans (UI Modern) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & PALET WARNA KLASIK NUSANTARA
+       ========================================================================== */
+    :root {
+      --bg-wood-dark: #19110b;
+      --bg-wood-mid: #271b12;
+      --parchment-light: #f8f1e1;
+      --parchment-base: #efe3c8;
+      --parchment-dark: #e2d0ab;
+      --ink-primary: #26180d;
+      --ink-secondary: #4e3723;
+      --ink-muted: #6e5339;
+      --gold-accent: #b8860b;
+      --gold-bright: #d4af37;
+      --gold-soft: rgba(184, 134, 11, 0.16);
+      --crimson-royal: #7c231c;
+      --emerald-sage: #24573a;
+      --border-ornate: #b59763;
+      --shadow-card: 0 20px 50px rgba(0, 0, 0, 0.65), inset 0 0 60px rgba(168, 134, 84, 0.22);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --transition-smooth: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100vh;
+      width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-wood-dark);
+      background-image:
+        radial-gradient(circle at 20% 15%, rgba(212, 175, 55, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 80% 85%, rgba(124, 35, 28, 0.12) 0%, transparent 50%),
+        repeating-linear-gradient(
+          45deg,
+          rgba(255, 255, 255, 0.012) 0px,
+          rgba(255, 255, 255, 0.012) 2px,
+          transparent 2px,
+          transparent 8px
+        );
+      color: var(--ink-primary);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    /* ==========================================================================
+       KONTAINER UTAMA & KARTU PERKAMEN
+       ========================================================================== */
+    .game-wrapper {
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .parchment-card {
+      background-color: var(--parchment-light);
+      background-image:
+        radial-gradient(ellipse at top left, rgba(255, 255, 255, 0.55), transparent 60%),
+        radial-gradient(ellipse at bottom right, rgba(181, 151, 99, 0.28), transparent 65%),
+        linear-gradient(180deg, var(--parchment-light) 0%, var(--parchment-base) 100%);
+      border: 2px solid var(--border-ornate);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+      transition: var(--transition-smooth);
+    }
+
+    /* Bingkai dalam ornamen tipis */
+    .parchment-card::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1px solid rgba(181, 151, 99, 0.45);
+      border-radius: 11px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* ==========================================================================
+       HEADER STATUS BAR (NYAWA, SKOR, BABAK, PROGRESS)
+       ========================================================================== */
+    .status-header {
+      background: linear-gradient(180deg, rgba(46, 31, 19, 0.96) 0%, rgba(33, 21, 12, 0.98) 100%);
+      color: #f6ead4;
+      padding: 14px 22px 12px;
+      border-bottom: 2px solid var(--gold-accent);
+      position: relative;
+      z-index: 2;
+    }
+
+    .status-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+
+    .status-badge .label {
+      color: #cbb894;
+      font-weight: 500;
+    }
+
+    .hearts-container {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 1.05rem;
+    }
+
+    .heart-icon {
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+    .heart-icon.lost {
+      opacity: 0.28;
+      filter: grayscale(100%);
+      transform: scale(0.88);
+    }
+
+    .score-value {
+      color: var(--gold-bright);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold-accent), var(--gold-bright));
+      border-radius: 999px;
+      transition: width 0.45s ease;
+    }
+
+    /* ==========================================================================
+       AREA KONTEN UTAMA & ANIMASI TRANSISI
+       ========================================================================== */
+    .card-body {
+      padding: 28px 28px 32px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .fade-slide-in {
+      animation: fadeSlideIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ==========================================================================
+       TIPOGRAFI & ELEMEN NARASI
+       ========================================================================== */
+    .era-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--gold-soft);
+      border: 1px solid rgba(184, 134, 11, 0.4);
+      color: var(--ink-secondary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .scene-title {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(1.4rem, 3.2vw, 1.95rem);
+      font-weight: 800;
+      color: var(--ink-primary);
+      line-height: 1.25;
+      margin-bottom: 16px;
+      border-bottom: 1px solid rgba(181, 151, 99, 0.5);
+      padding-bottom: 12px;
+    }
+
+    .story-narrative {
+      font-family: 'Lora', Georgia, serif;
+      font-size: clamp(1.02rem, 2.1vw, 1.13rem);
+      line-height: 1.82;
+      color: var(--ink-primary);
+      margin-bottom: 20px;
+    }
+
+    .story-narrative p {
+      margin-bottom: 14px;
+    }
+
+    .story-narrative p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Kotak Catatan Kronik (Fakta Sejarah) */
+    .chronicle-note {
+      background: rgba(184, 134, 11, 0.1);
+      border-left: 4px solid var(--gold-accent);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 13px 16px;
+      margin-bottom: 22px;
+      font-size: 0.92rem;
+      color: var(--ink-secondary);
+    }
+
+    .chronicle-note-title {
+      font-weight: 700;
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Feedback Banner dari Pilihan Sebelumnya */
+    .feedback-banner {
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 18px;
+      font-size: 0.93rem;
+      font-weight: 500;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      animation: fadeSlideIn 0.3s ease;
+    }
+
+    .feedback-positive {
+      background: rgba(36, 87, 58, 0.12);
+      border: 1px solid rgba(36, 87, 58, 0.35);
+      color: #19422b;
+    }
+
+    .feedback-warning {
+      background: rgba(124, 35, 28, 0.11);
+      border: 1px solid rgba(124, 35, 28, 0.35);
+      color: #631913;
+    }
+
+    /* ==========================================================================
+       TOMBOL PILIHAN & INTERAKSI (MOBILE-FIRST TOUCH TARGETS)
+       ========================================================================== */
+    .choices-heading {
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: var(--ink-muted);
+      margin-bottom: 12px;
+    }
+
+    .choices-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      background: rgba(255, 252, 245, 0.82);
+      border: 1.5px solid var(--border-ornate);
+      border-radius: var(--radius-md);
+      padding: 15px 18px;
+      color: var(--ink-primary);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 600;
+      line-height: 1.5;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: var(--transition-smooth);
+      box-shadow: 0 2px 6px rgba(44, 30, 18, 0.06);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      background: #fffdf8;
+      border-color: var(--gold-accent);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(184, 134, 11, 0.22);
+    }
+
+    .choice-btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .choice-btn:disabled {
+      cursor: default;
+      opacity: 0.78;
+    }
+
+    .choice-key {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--parchment-dark);
+      border: 1px solid var(--border-ornate);
+      color: var(--ink-primary);
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .choice-btn:hover:not(:disabled) .choice-key {
+      background: var(--gold-accent);
+      color: #fff;
+      border-color: var(--gold-accent);
+    }
+
+    /* ==========================================================================
+       SISTEM KUIS INTERAKTIF
+       ========================================================================== */
+    .quiz-card {
+      background: rgba(255, 250, 240, 0.75);
+      border: 1.5px solid var(--gold-accent);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-top: 8px;
+    }
+
+    .quiz-header-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--crimson-royal);
+      color: #fff7eb;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .quiz-question {
+      font-family: 'Lora', serif;
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      margin-bottom: 16px;
+      line-height: 1.6;
+    }
+
+    .quiz-option-correct {
+      background: rgba(36, 87, 58, 0.16) !important;
+      border-color: var(--emerald-sage) !important;
+      color: #143823 !important;
+      opacity: 1 !important;
+    }
+
+    .quiz-option-correct .choice-key {
+      background: var(--emerald-sage) !important;
+      color: #fff !important;
+      border-color: var(--emerald-sage) !important;
+    }
+
+    .quiz-option-wrong {
+      background: rgba(124, 35, 28, 0.15) !important;
+      border-color: var(--crimson-royal) !important;
+      color: #5c1610 !important;
+      opacity: 1 !important;
+    }
+
+    .quiz-option-wrong .choice-key {
+      background: var(--crimson-royal) !important;
+      color: #fff !important;
+      border-color: var(--crimson-royal) !important;
+    }
+
+    .quiz-explanation-box {
+      margin-top: 18px;
+      padding: 16px 18px;
+      border-radius: var(--radius-sm);
+      background: #fdf8ee;
+      border: 1.5px solid var(--gold-accent);
+      animation: fadeSlideIn 0.35s ease;
+    }
+
+    .quiz-result-status {
+      font-weight: 700;
+      font-size: 0.98rem;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .quiz-explanation-text {
+      font-size: 0.94rem;
+      color: var(--ink-secondary);
+      line-height: 1.65;
+      margin-bottom: 16px;
+    }
+
+    /* Tombol Aksi Utama (Mulai, Lanjutkan, Replay) */
+    .primary-action-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #8b5a19 0%, #5c380c 100%);
+      color: #fdf6e7;
+      border: 1.5px solid var(--gold-bright);
+      border-radius: var(--radius-md);
+      padding: 15px 24px;
+      font-family: 'Cinzel', serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 6px 18px rgba(44, 26, 8, 0.35);
+      transition: var(--transition-smooth);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .primary-action-btn:hover {
+      background: linear-gradient(135deg, #9e6820 0%, #6e4410 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(44, 26, 8, 0.45);
+    }
+
+    .primary-action-btn:active {
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       LAYAR PEMBUKA (START SCREEN) & LAYAR AKHIR (ENDING SCREEN)
+       ========================================================================== */
+    .hero-emblem {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3a2616, #1f130a);
+      border: 2px solid var(--gold-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .text-center {
+      text-align: center;
+    }
+
+    .intro-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin: 20px 0 24px;
+      text-align: left;
+    }
+
+    .intro-feature {
+      background: rgba(255, 252, 245, 0.65);
+      border: 1px solid rgba(181, 151, 99, 0.55);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 0.88rem;
+    }
+
+    .intro-feature strong {
+      display: block;
+      color: var(--ink-primary);
+      margin-bottom: 3px;
+      font-size: 0.92rem;
+    }
+
+    .ending-badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .ending-golden {
+      background: linear-gradient(135deg, #d4af37, #aa771c);
+      color: #1f1308;
+    }
+
+    .ending-good {
+      background: var(--emerald-sage);
+      color: #f4fbf6;
+    }
+
+    .ending-neutral {
+      background: #6e5339;
+      color: #fdf6e7;
+    }
+
+    .ending-bad {
+      background: var(--crimson-royal);
+      color: #fff4f2;
+    }
+
+    .final-stats-box {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin: 18px 0 22px;
+    }
+
+    .stat-pill {
+      background: rgba(44, 30, 18, 0.08);
+      border: 1px solid var(--border-ornate);
+      border-radius: var(--radius-md);
+      padding: 10px 18px;
+      min-width: 130px;
+      text-align: center;
+    }
+
+    .stat-pill .val {
+      display: block;
+      font-family: 'Cinzel', serif;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--ink-primary);
+    }
+
+    .stat-pill .lbl {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    /* Rangkuman Pembelajaran Sejarah di Akhir */
+    .summary-recap {
+      text-align: left;
+      background: rgba(255, 252, 245, 0.78);
+      border: 1px solid var(--border-ornate);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      margin-bottom: 24px;
+    }
+
+    .summary-recap h3 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.05rem;
+      color: var(--ink-primary);
+      margin-bottom: 10px;
+      border-bottom: 1px dashed var(--border-ornate);
+      padding-bottom: 6px;
+    }
+
+    .summary-recap ul {
+      padding-left: 20px;
+      font-size: 0.91rem;
+      color: var(--ink-secondary);
+    }
+
+    .summary-recap li {
+      margin-bottom: 8px;
+      line-height: 1.55;
+    }
+
+    /* ==========================================================================
+       RESPONSIF MOBILE ADJUSTMENTS
+       ========================================================================== */
+    @media (max-width: 600px) {
+      body {
+        padding: 10px;
+        justify-content: flex-start;
+      }
+
+      .status-header {
+        padding: 12px 14px 10px;
+      }
+
+      .status-badge {
+        padding: 5px 9px;
+        font-size: 0.8rem;
+      }
+
+      .card-body {
+        padding: 20px 16px 24px;
+      }
+
+      .choice-btn {
+        padding: 14px 14px;
+        font-size: 0.94rem;
+      }
+
+      .quiz-card {
+        padding: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="game-wrapper">
+    <section class="parchment-card" aria-live="polite">
+      <!-- HEADER STATUS BAR -->
+      <header class="status-header" id="statusHeader" style="display: none;">
+        <div class="status-top-row">
+          <div class="status-badge" title="Sisa Nyawa Diplomasi">
+            <span class="label">Nyawa:</span>
+            <span class="hearts-container" id="heartsDisplay">❤️❤️❤️</span>
+          </div>
+
+          <div class="status-badge" title="Babak Perjalanan Sejarah">
+            <span>📜</span>
+            <span id="chapterDisplay">Babak 1 / 12</span>
+          </div>
+
+          <div class="status-badge" title="Poin Kejayaan Nusantara">
+            <span>🏆</span>
+            <span class="label">Skor:</span>
+            <span class="score-value" id="scoreDisplay">0</span>
+          </div>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="progress-fill" id="progressBar"></div>
+        </div>
+      </header>
+
+      <!-- KONTEN DINAMIS GAME -->
+      <div class="card-body" id="gameContainer">
+        <!-- Dirender secara dinamis oleh JavaScript -->
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /**
+     * ============================================================================
+     * DATA CERITA, PERCABANGAN SCENE (12 SCENE), & KUIS SEJARAH NUSANTARA
+     * ============================================================================
+     */
+    const GAME_DATA = {
+      initialLives: 3,
+      totalChapters: 12,
+      scenes: {
+        // ------------------------------------------------------------------------
+        // SCENE 1: AWAL MULA DI PELABUHAN SRIWIJAYA
+        // ------------------------------------------------------------------------
+        scene_1: {
+          chapter: 1,
+          era: "Abad ke-8 M • Kedatuan Sriwijaya",
+          title: "Dermaga Emas Suwarnadwipa",
+          paragraphs: [
+            "Angin muson barat berembus hangat menyapu dermaga kayu ulin di tepian Sungai Musi, Palembang. Sebagai <strong>Arya Dharmaputra</strong>, seorang utusan muda sekaligus juru catat kronik Nusantara, engkau berdiri memandangi puluhan kapal dagang bercadik dari Tiongkok, India, dan Persia yang berlabuh rapi.",
+            "Syahbandar utama Sriwijaya memanggilmu ke balai pelabuhan. Armada bajak laut di sekitar Selat Malaka mulai mengganggu kapal-kapal pembawa kapur barus dan lada. Sang Syahbandar memintamu menentukan langkah pertama untuk mengamankan jalur pelayaran kerajaan."
+          ],
+          chronicle: "Pada abad ke-7 hingga ke-11 M, Kerajaan Sriwijaya dikenal sebagai kerajaan maritim terbesar di Asia Tenggara yang menguasai Selat Malaka dan Selat Sunda sebagai urat nadi perdagangan dunia.",
+          choices: [
+            {
+              text: "Mengusulkan patroli armada laut Sriwijaya bersama kepala suku laut setempat untuk menjaga keamanan selat.",
+              scoreDelta: 10,
+              lifeDelta: 0,
+              feedback: "Keputusan maritim yang cerdas! Aliansi dengan suku laut memperkuat pengawasan Selat Malaka (+10 Skor).",
+              nextScene: "scene_2"
+            },
+            {
+              text: "Mengunjungi Vihara Agung Sriwijaya terlebih dahulu untuk berkonsultasi dengan para mahaguru dan membaca arsip perjanjian dagang.",
+              scoreDelta: 10,
+              lifeDelta: 0,
+              feedback: "Langkah bijaksana! Arsip vihara menyimpan peta jalur rempah dan perjanjian damai kerajaan (+10 Skor).",
+              nextScene: "scene_3"
+            },
+            {
+              text: "Menutup pelabuhan secara mendadak bagi seluruh pedagang asing tanpa pemberitahuan sebelumnya.",
+              scoreDelta: 0,
+              lifeDelta: -1,
+              feedback: "Tindakan tergesa-gesa! Penutupan pelabuhan memicu protes keras dari para saudagar dan menurunkan wibawa diplomasi (-1 Nyawa).",
+              nextScene: "scene_2"
+            }
+          ]
+        },
+
+        // ------------------------------------------------------------------------
+        // SCENE 2: PATROLI SELAT MALAKA & KUIS 1
+        // ------------------------------------------------------------------------
+        scene_2: {
+          chapter: 2,
+          era: "Abad ke-8 M • Perairan Selat Malaka",
+          title: "Sumpah Persatuan di Perairan Selat",
+          paragraphs: [
+            "Kapal jung Sriwijaya melaju membelah ombak Selat Malaka. Di geladak utama, seorang kapten armada dari Negeri Champa meminta bukti bahwa Sriwijaya benar-benar memiliki legitimasi sejarah sebagai penguasa lautan yang sah sejak masa Dapunta Hyang Sri Jayanasa.",
+            "Untuk meyakinkan sang kapten dan menyatukan armada patroli, engkau membuka gulungan salinan prasasti tertua Kerajaan Sriwijaya yang engkau bawa."
+          ],
+          chronicle: "Prasasti Kedukan Bukit (682 M) ditulis menggunakan aksara Pallawa dan bahasa Melayu Kuno, menceritakan perjalanan suci (siddhayatra) Dapunta Hyang memimpin 20.000 tentara.",
+          quiz: {
+            question: "Prasasti berangka tahun 682 M yang ditemukan di tepi Sungai Tatang, Palembang, dan menjadi bukti awal berdirinya Kerajaan Sriwijaya adalah...",
+            options: [
+              "Prasasti Yupa",
+              "Prasasti Kedukan Bukit",
+              "Prasasti Canggal",
+              "Prasasti Tugu"
+            ],
+            correctIndex: 1,
+            explanation: "Tepat sekali! Prasasti Kedukan Bukit (682 M / 604 Saka) menceritakan perjalanan suci Dapunta Hyang Sri Jayanasa dan menjadi bukti tertulis tertua mengenai berdirinya Kedatuan Sriwijaya."
+          },
+          choices: [
+            {
+              text: "Melanjutkan pelayaran menuju pusat pembelajaran Buddha Sriwijaya untuk menemui mahaguru.",
+              scoreDelta: 10,
+              lifeDelta: 0,
+              feedback: "Armada Champa kini berlayar berdampingan menjaga selat. Engkau bertolak menuju pusat keilmuan (+10 Skor).",
+              nextScene: "scene_3"
+            },
+            {
+              text: "Langsung berlayar menuju pelabuhan penyangga di pesisir utara Jawa untuk memantau perdagangan beras.",
+              scoreDelta: 10,
+              lifeDelta: 0,
+              feedback: "Jalur pelayaran selatan terbuka lebar. Engkau bersiap menyeberangi Laut Jawa (+10 Skor).",
+              nextScene: "scene_4"
+            }
+          ]
+        },
+
+        // ------------------------------------------------------------------------
+        // SCENE 3: PUSAT KEILMUAN SRIWIJAYA & I-TSING
+        // ------------------------------------------------------------------------
+        scene_3: {
+          chapter: 3,
+          era: "Abad ke-8 M • Mandala Ilmu Sriwijaya",
+          title: "Pelita Ilmu di Bumi Suwarnadwipa",
+          paragraphs: [
+            "Engkau tiba di kompleks asrama dan vihara besar Sriwijaya yang dikelilingi taman teratai. Ratusan pelajar dari Nusantara, India, dan Tiongkok tengah menyalin naskah-naskah filsafat dan tata bahasa Sanskerta.",
+            "Seorang biksu senior memperlihatkan catatan perjalanan pendeta Tiongkok bernama <strong>I-Tsing</strong> yang pernah bermukim bertahun-tahun di Sriwijaya sebelum melanjutkan studi ke Universitas Nalanda di India. Ia menguji pemahamanmu tentang peran Sriwijaya sebagai pusat ilmu pengetahuan."
+          ],
+          chronicle: "Dalam catatannya, pendeta I-Tsing menyarankan agar para biksu dari Tiongkok yang ingin belajar ke Nalanda (India) singgah terlebih dahulu di Sriwijaya selama 1–2 tahun untuk mempelajari tata bahasa Sanskerta.",
+          choices: [
+            {
+              text: "Menyalin kitab tata bahasa dan diplomasi maritim untuk diwariskan kepada generasi penerus di Tanah Jawa.",
+              scoreDelta: 10,
+              lifeDelta: 0,
+              feedback: "Naskah berharga berhasil disalin! Pengetahuan ini kelak menjadi jembatan peradaban Nusantara (+10 Skor).",
+              nextScene: "scene_4"
+            },
+            {
+              text: "Mengusulkan pertukaran pelajar dan duta budaya antara Sriwijaya dengan kerajaan-kerajaan di Jawa.",
+              scoreDelta: 10,
+              lifeDelta: 0,
+              feedback: "Diplomasi budaya terjalin erat! Hubungan maritim Sumatra dan agraris Jawa semakin harmonis (+10 Skor).",
+              nextScene: "scene_4"
+            },
+            {
+              text: "Mengabaikan naskah kuno dan bergegas pergi tanpa pamit kepada para mahaguru.",
+              scoreDelta: 0,
+              lifeDelta: -1,
+              feedback: "Sikap kurang santun terhadap para cendekiawan mengurangi dukungan moral bagi misimu (-1 Nyawa).",
+              nextScene: "scene_4"
+            }
+          ]
+        },
+
+        // ------------------------------------------------------------------------
+        // SCENE 4: TRANSISI LINTAS ZAMAN KE KEMAHARAJAAN MAJAPAHIT
+        // ------------------------------------------------------------------------
+        scene_4: {
+          chapter: 4,
+          era: "Abad ke-14 M • Wilwatikta (Majapahit)",
+          title: "Fajar Keemasan di Tanah Wilwatikta",
+          paragraphs: [
+            "Gulungan waktu berputar melintasi berabad-abad kejayaan. Warisan maritim Sriwijaya kini diteruskan dan diperluas oleh kemaharajaan besar yang berpusat di pedalaman Jawa Timur: <strong>Majapahit</strong>.",
+            "Di bawah pemerintahan Maharaja <strong>Hayam Wuruk</strong> dan bimbingan Mahapatih <strong>Gajah Mada</strong>, engkau—sebagai pewaris gelar <em>Arya Dharmaputra</em>—memasuki gerbang bata merah Kota Raja Trowulan yang megah. Jalan-jalan lebar dipenuhi utusan dari berbagai penjuru Nusantara."
+          ],
+          chronicle: "Majapahit mencapai puncak kejayaannya pada masa pemerintahan Raja Hayam Wuruk (1350–1389 M) dengan Mahapatih Gajah Mada sebagai penggerak utama penyatuan Nusantara.",
+          choices: [
+            {
+              text: "Menuju Paseban Agung Keraton untuk menghadiri sidang negara bersama Mahapatih Gajah Mada.",
+              scoreDelta: 10,
+              lifeDelta: 0,
+              feedback: "Engkau disambut oleh pengawal Bhayangkara dan dipersilakan masuk ke Paseban Agung (+10 Skor).",
+              nextScene: "scene_5"
+            },
+            {
+              text: "Meninjau lebih dulu Pelabuhan Canggu di tepi Sungai Brantas untuk memeriksa arus perdagangan rempah.",
+              scoreDelta: 10,
+              lifeDelta: 0,
+              feedback: "Pelabuhan Canggu tampak ramai oleh kapal pedagang dari Maluku, Makassar, hingga Tiongkok (+10 Skor).",
+              nextScene: "scene_6"
+            }
+          ]
+        },
+
+        // ------------------------------------------------------------------------
+        // SCENE 5: PASEBAN AGUNG & KUIS 2 (SUMPAH PALAPA)
+        // ------------------------------------------------------------------------
+        scene_5: {
+          chapter: 5,
+          era: "Abad ke-14 M • Paseban Agung Trowulan",
+          title: "Gema Tekad Penyatuan Nusantara",
+          paragraphs: [
+            "Di tengah balairung agung yang ditopang pilar-pilar kayu jati berukir, Mahapatih Gajah Mada berdiri tegak dengan tatapan penuh wibawa. Di hadapan para menteri dan panglima, beliau mengingatkan kembali tekad suci yang pernah diucapkannya saat dilantik menjadi Mahapatih Amangkubhumi.",
+            "Seorang utusan daerah luar Jawa bertanya kepadamu mengenai makna sejati dari ikrar terkenal yang diucapkan Gajah Mada tersebut agar tidak terjadi salah paham di wilayah perbatasan."
+          ],
+          chronicle: "Sumpah Palapa tercatat dalam Kitab Pararaton, diucapkan oleh Gajah Mada pada tahun 1336 M sebagai tekad untuk tidak menikmati kemewahan duniawi sebelum berhasil menyatukan seluruh wilayah Nusantara.",
+          quiz: {
+            question: "Dalam Sumpah Palapa yang tercatat di Kitab Pararaton, Gajah Mada berikrar tidak akan 'amukti palapa' (menikmati kesenangan/rempah) sebelum berhasil mempersatukan wilayah Nusantara, seperti Gurun, Seram, Tanjungpura, Haru, Pahang, Dompo, Bali, Sunda, Palembang, dan...",
+            options: [
+              "Tumasik (Singapura)",
+              "Nalanda (India)",
+              "Kanton (Tiongkok)",
+              "Ayutthaya (Siam)"
+            ],
+            correctIndex: 0,
+            explanation: "Benar! Tumasik (nama kuno untuk wilayah Singapura sekarang) adalah salah satu wilayah strategis yang disebut secara eksplisit dalam teks Sumpah Palapa di Kitab Pararaton."
+          },
+          choices: [
+            {
+              text: "Melanjutkan perjalanan ke Pelabuhan Canggu untuk mengawal pengiriman rempah dan diplomasi dagang.",
+              scoreDelta: 10,
+              lifeDelta: 0,
+              feedback: "Penjelasanmu meredakan keraguan para utusan. Kini engkau menuju gerbang niaga Majapahit (+10 Skor).",
+              nextScene: "scene_6"
+            },
+            {
+              text: "Menemui pujangga keraton Mpu Prapanca di taman sari untuk menyusun laporan wilayah Nusantara.",
+              scoreDelta: 10,
+              lifeDelta: 0,
+              feedback: "Gajah Mada menyetujui tugasmu mendampingi pujangga keraton dalam pencatatan wilayah (+10 Skor).",
+              nextScene: "scene_7"
+            }
+          ]
+        },
+
+        // ------------------------------------------------------------------------
+        // SCENE 6: PELABUHAN CANGGU & JALUR REMPAH
+        // ------------------------------------------------------------------------
+        scene_6: {
+          chapter: 6,
+          era: "Abad ke-14 M • Pelabuhan Sungai Canggu",
+          title: "Denyut Nadi Perdagangan Rempah",
+          paragraphs: [
+            "Pelabuhan Canggu di tepi Sungai Brantas merupakan pelabuhan sungai tersibuk yang menghubungkan pedalaman Trowulan dengan Laut Jawa. Karung-karung cengkih dan pala dari Kepulauan Maluku diturunkan dengan rapi, sementara beras dari lumbung Jawa dimuat untuk diekspor.",
+            "Terjadi perselisihan kecil antara juru tulis bea cukai dan saudagar dari Kepulauan Banda mengenai standar takaran timbangan dan pajak pelabuhan."
+          ],
+          chronicle: "Majapahit mengembangkan sistem tata kelola pelabuhan yang maju dengan pejabat pajak khusus dan penggunaan mata uang kepeng sebagai alat tukar perdagangan regional.",
+          choices: [
+            {
+              text: "Menengahi perselisihan menggunakan standar timbangan resmi kerajaan yang adil bagi kedua belah pihak.",
+              scoreDelta: 10,
+              lifeDelta: 0,
+              feedback: "Keadilan dagang terjaga! Para saudagar Maluku memuji ketertiban hukum di pelabuhan Majapahit (+10 Skor).",
+              nextScene: "scene_7"
+            },
+            {
+              text: "Memberikan insentif bebas pajak pelabuhan bagi kapal yang turut menjaga keamanan jalur rempah dari perompak.",
+              scoreDelta: 10,
+              lifeDelta: 0,
+              feedback: "Kebijakan strategis! Para pelaut sepakat saling menjaga rute pelayaran antara Maluku dan Jawa (+10 Skor).",
+              nextScene: "scene_8"
+            },
+            {
+              text: "Memihak juru tulis pajak tanpa memeriksa timbangan sehingga membuat para saudagar rempah kecewa.",
+              scoreDelta: 0,
+              lifeDelta: -1,
+              feedback: "Ketidakadilan memicu ketegangan dagang di Pelabuhan Canggu dan mengurangi kepercayaan mitra (+1 Nyawa).",
+              nextScene: "scene_7"
+            }
+          ]
+        },
+
+        // ------------------------------------------------------------------------
+        // SCENE 7: PUJANGGA MPU PRAPANCA & KUIS 3 (NEGARAKERTAGAMA)
+        // ------------------------------------------------------------------------
+        scene_7: {
+          chapter: 7,
+          era: "Tahun 1365 M • Taman Sari Trowulan",
+          title: "Goresan Emas Sang Pujangga Keraton",
+          paragraphs: [
+            "Di bawah rindangnya pohon tanjung di lingkungan keraton, engkau bertemu dengan pujangga besar Majapahit, <strong>Mpu Prapanca</strong>. Beliau baru saja menyelesaikan kakawin agung yang merekam perjalanan keliling Raja Hayam Wuruk, tata pemerintahan, candi-candi suci, hingga hubungan diplomatik Majapahit dengan negara-negara sahabat (<em>Mitreka Satata</em>).",
+            "Mpu Prapanca memintamu memverifikasi judul dan isi kakawin yang ditulisnya pada tahun 1365 M tersebut sebelum disimpan di perpustakaan kerajaan."
+          ],
+          chronicle: "Kitab Negarakertagama (Desawarnana) ditulis oleh Mpu Prapanca pada tahun 1365 M, menjadi sumber sejarah primer terpenting tentang kebesaran, budaya, dan toleransi di era Majapahit.",
+          quiz: {
+            question: "Apa nama kitab kakawin karya Mpu Prapanca pada tahun 1365 M yang menggambarkan keagungan pemerintahan Raja Hayam Wuruk dan wilayah kekuasaan Majapahit?",
+            options: [
+              "Kitab Sutasoma",
+              "Kitab Negarakertagama",
+              "Kitab Arjunawiwaha",
+              "Kitab Bharatayuddha"
+            ],
+            correctIndex: 1,
+            explanation: "Sangat tepat! Kitab Negarakertagama (atau Desawarnana) ditulis oleh Mpu Prapanca pada 1365 M dan memuat catatan lengkap mengenai struktur pemerintahan, wilayah Nusantara, serta hubungan luar negeri Majapahit."
+          },
+          choices: [
+            {
+              text: "Mengawal pengiriman salinan naskah menuju armada laut Majapahit yang dipimpin Laksamana Nala.",
+              scoreDelta: 10,
+              lifeDelta: 0,
+              feedback: "Naskah diplomasi siap dibawa berlayar bersama armada laut kebanggaan Majapahit (+10 Skor).",
+              nextScene: "scene_8"
+            },
+            {
+              text: "Menghadiri perjamuan agung keraton untuk mempererat persahabatan dengan duta-duta kerajaan sahabat.",
+              scoreDelta: 10,
+              lifeDelta: 0,
+              feedback: "Konsep Mitreka Satata (sahabat yang sederajat) terwujud indah dalam perjamuan keraton (+10 Skor).",
+              nextScene: "scene_9"
+            }
+          ]
+        },
+
+        // ------------------------------------------------------------------------
+        // SCENE 8: ARMADA LAUT LAKSAMANA NALA
+        // ------------------------------------------------------------------------
+        scene_8: {
+          chapter: 8,
+          era: "Abad ke-14 M • Pangkalan Laut Ujung Galuh",
+          title: "Layar Jong Raksasa di Laut Jawa",
+          paragraphs: [
+            "Di pangkalan maritim Ujung Galuh (Surabaya), puluhan kapal <strong>Jong Majapahit</strong> berlayar empat tingkat tengah bersiap melakukan ekspedisi pemeliharaan perdamaian di perairan timur Nusantara.",
+            "Panglima armada laut, <strong>Mpu Nala (Laksamana Nala)</strong>, berdiskusi denganmu mengenai strategi menjaga perairan Sulawesi, Bali, dan Kepulauan Maluku agar tetap aman dan damai tanpa merusak hubungan baik dengan penguasa lokal."
+          ],
+          chronicle: "Kapal Jong Nusantara pada era Majapahit dikenal oleh penjelajah asing berukuran sangat besar, mampu mengangkut ratusan awak serta puluhan ton logistik melintasi samudra.",
+          choices: [
+            {
+              text: "Mengutamakan misi muhibah kebudayaan dan pertukaran utusan sebelum menggelar kekuatan militer.",
+              scoreDelta: 10,
+              lifeDelta: 0,
+              feedback: "Strategi diplomasi yang anggun! Para penguasa lokal menyambut armada Majapahit dengan tangan terbuka (+10 Skor).",
+              nextScene: "scene_9"
+            },
+            {
+              text: "Membentuk pos pemantauan maritim bersama pelaut Bugis-Makassar dan Maluku untuk menjaga keamanan jalur rempah.",
+              scoreDelta: 10,
+              lifeDelta: 0,
+              feedback: "Kerja sama maritim lintas pulau terjalin kokoh, mengamankan jalur rempah Nusantara (+10 Skor).",
+              nextScene: "scene_10"
+            },
+            {
+              text: "Memaksakan upeti tinggi secara sepihak kepada pelabuhan-pelabuhan kecil di wilayah timur.",
+              scoreDelta: 0,
+              lifeDelta: -1,
+              feedback: "Tindakan keras tanpa dialog memicu ketegangan diplomatik di wilayah timur (-1 Nyawa).",
+              nextScene: "scene_9"
+            }
+          ]
+        },
+
+        // ------------------------------------------------------------------------
+        // SCENE 9: TOLERANSI & BHINNEKA TUNGGAL IKA
+        // ------------------------------------------------------------------------
+        scene_9: {
+          chapter: 9,
+          era: "Abad ke-14 M • Pusat Kebudayaan Majapahit",
+          title: "Harmoni di Bawah Panji Keberagaman",
+          paragraphs: [
+            "Salah satu rahasia utama kejayaan Majapahit adalah kerukunan masyarakatnya yang majemuk. Di ibu kota Trowulan, pemeluk agama Hindu Siwa, Buddha Mahayana, serta kepercayaan asli Nusantara hidup berdampingan secara damai.",
+            "Engkau diajak berdiskusi oleh pujangga <strong>Mpu Tantular</strong> yang sedang menyusun karya besarnya, <em>Kitab Sutasoma</em>. Dalam kitab tersebut tercantum semboyan persatuan yang kelak menjadi semboyan abadi bangsa Indonesia."
+          ],
+          chronicle: "Semboyan 'Bhinneka Tunggal Ika, Tan Hana Dharma Mangrwa' ditulis oleh Mpu Tantular dalam Kitab Sutasoma pada abad ke-14 M, yang bermakna 'Berbeda-beda tetapi tetap satu jua, tidak ada kebenaran yang mendua'.",
+          choices: [
+            {
+              text: "Menyebarluaskan pesan toleransi Kitab Sutasoma kepada para utusan daerah agar kerukunan tetap terjaga.",
+              scoreDelta: 10,
+              lifeDelta: 0,
+              feedback: "Pesan persatuan dalam keberagaman diterima dengan penuh hormat oleh seluruh utusan daerah (+10 Skor).",
+              nextScene: "scene_10"
+            },
+            {
+              text: "Mengusulkan pembangunan balai pertemuan lintas budaya bagi para pedagang dan cendekiawan dari berbagai pulau.",
+              scoreDelta: 10,
+              lifeDelta: 0,
+              feedback: "Balai pertemuan menjadi simbol keharmonisan dan kebijaksanaan peradaban Nusantara (+10 Skor).",
+              nextScene: "scene_10"
+            }
+          ]
+        },
+
+        // ------------------------------------------------------------------------
+        // SCENE 10: DIPLOMASI MITREKA SATATA & KUIS 4
+        // ------------------------------------------------------------------------
+        scene_10: {
+          chapter: 10,
+          era: "Abad ke-14 M • Balai Diplomasi Mancanegara",
+          title: "Persahabatan Lintas Samudra",
+          paragraphs: [
+            "Menjelang akhir misimu, utusan dari kerajaan-kerajaan di daratan Asia Tenggara (seperti Champa, Ayutthaya, dan Kamboja) hadir di Trowulan untuk memperbarui perjanjian persahabatan maritim.",
+            "Dalam tradisi diplomasi Majapahit, hubungan dengan negara-negara sahabat di Asia Tenggara disebut dengan istilah khusus yang menunjukkan kesetaraan dan saling menghormati. Engkau diminta menjelaskan prinsip diplomasi tersebut di hadapan sidang."
+          ],
+          chronicle: "Majapahit menerapkan kebijakan luar negeri 'Mitreka Satata' (sahabat yang sederajat) kepada kerajaan-kerajaan di Asia Tenggara, serta menjaga hubungan dagang erat dengan Tiongkok dan India.",
+          quiz: {
+            question: "Apa istilah semboyan politik luar negeri Kerajaan Majapahit yang berarti 'sahabat yang sederajat' dalam menjalin hubungan damai dengan kerajaan-kerajaan di Asia Tenggara?",
+            options: [
+              "Amukti Palapa",
+              "Mitreka Satata",
+              "Cakravartin",
+              "Siddhayatra"
+            ],
+            correctIndex: 1,
+            explanation: "Luar biasa! 'Mitreka Satata' berasal dari bahasa Sanskerta yang berarti 'sahabat yang sederajat', prinsip diplomasi damai Majapahit dengan negara-negara sahabat di Asia Tenggara."
+          },
+          choices: [
+            {
+              text: "Menyusun piagam kesepakatan jalur pelayaran damai untuk diserahkan langsung kepada Maharaja Hayam Wuruk.",
+              scoreDelta: 10,
+              lifeDelta: 0,
+              feedback: "Piagam persahabatan selesai dirumuskan dengan sangat rapi dan berwibawa (+10 Skor).",
+              nextScene: "scene_11"
+            },
+            {
+              text: "Mengabadikan seluruh catatan perjalanan dari Sriwijaya hingga Majapahit ke dalam prasasti tembaga.",
+              scoreDelta: 10,
+              lifeDelta: 0,
+              feedback: "Prasasti tembaga siap menjadi saksi sejarah kejayaan Nusantara bagi generasi masa depan (+10 Skor).",
+              nextScene: "scene_11"
+            }
+          ]
+        },
+
+        // ------------------------------------------------------------------------
+        // SCENE 11: UJIAN TERAKHIR SANG UTUSAN
+        // ------------------------------------------------------------------------
+        scene_11: {
+          chapter: 11,
+          era: "Abad ke-14 M • Balai Agung Wilwatikta",
+          title: "Warisan untuk Generasi Mendatang",
+          paragraphs: [
+            "Matahari senja memancarkan cahaya keemasan di atas atap-atap candi dan keraton Trowulan. Maharaja Hayam Wuruk bersama Mahapatih Gajah Mada memanggilmu ke hadapan singgasana untuk menyampaikan kesimpulan utama dari seluruh perjalananmu menelusuri kejayaan Sriwijaya dan Majapahit.",
+            "Jawabanmu akan dicatat dalam <em>Kronik Agung Nusantara</em> sebagai pedoman kepemimpinan generasi penerus."
+          ],
+          chronicle: "Kejayaan Sriwijaya dan Majapahit membuktikan bahwa kekuatan maritim, penguasaan jalur rempah, ilmu pengetahuan, serta persatuan dalam keberagaman adalah kunci kebesaran Nusantara.",
+          choices: [
+            {
+              text: "Menegaskan bahwa kejayaan Nusantara bertumpu pada kekuatan maritim, ilmu pengetahuan, dan persatuan dalam keberagaman.",
+              scoreDelta: 10,
+              lifeDelta: 0,
+              feedback: "Maharaja Hayam Wuruk mengangguk penuh bangga mendengar kesimpulan yang sangat mendalam (+10 Skor).",
+              nextScene: "scene_12"
+            },
+            {
+              text: "Menyerahkan peta jalur rempah dan perjanjian Mitreka Satata sebagai warisan diplomasi abadi kerajaan.",
+              scoreDelta: 10,
+              lifeDelta: 0,
+              feedback: "Arsip strategis diterima oleh Balai Agung Keraton sebagai pusaka negara (+10 Skor).",
+              nextScene: "scene_12"
+            }
+          ]
+        },
+
+        // ------------------------------------------------------------------------
+        // SCENE 12: PENGANUGERAHAN GELAR & PENENTUAN ENDING
+        // ------------------------------------------------------------------------
+        scene_12: {
+          chapter: 12,
+          era: "Puncak Kronik • Abadi dalam Sejarah",
+          title: "Cahaya Abadi Bumi Nusantara",
+          paragraphs: [
+            "Gamelan keraton bertalu lembut mengiringi upacara penutupan sidang agung. Seluruh catatan perjalananmu—mulai dari pelabuhan kosmopolitan Sriwijaya di tepi Sungai Musi hingga kemegahan Wilwatikta di bawah panji Majapahit—telah terhimpun sempurna.",
+            "Kini tibalah saatnya menyaksikan bagaimana sejarah mencatat namamu, <strong>Arya Dharmaputra</strong>, berdasarkan kebijaksanaan keputusan dan ketajaman pengetahuan sejarahmu sepanjang perjalanan."
+          ],
+          chronicle: "Warisan Sriwijaya dan Majapahit menjadi fondasi identitas maritim dan semangat persatuan Indonesia modern.",
+          isFinalTransition: true,
+          choices: [
+            {
+              text: "Buka Lembaran Akhir Kronik Kejayaan Nusantara",
+              scoreDelta: 0,
+              lifeDelta: 0,
+              feedback: "",
+              nextScene: "ENDING"
+            }
+          ]
+        }
+      },
+
+      // --------------------------------------------------------------------------
+      // RANGKUMAN MATERI SEJARAH UNTUK LAYAR AKHIR
+      // --------------------------------------------------------------------------
+      learningSummary: [
+        "<strong>Kedatuan Sriwijaya (Abad ke-7–11 M):</strong> Kerajaan maritim besar yang menguasai Selat Malaka & Selat Sunda, dibuktikan melalui <em>Prasasti Kedukan Bukit (682 M)</em> serta menjadi pusat studi agama Buddha dan bahasa Sanskerta yang dikunjungi biksu <em>I-Tsing</em>.",
+        "<strong>Kemaharajaan Majapahit (Abad ke-13–15 M):</strong> Mencapai puncak kejayaan di bawah pemerintahan <em>Raja Hayam Wuruk</em> dan <em>Mahapatih Gajah Mada</em> dengan pusat pemerintahan di Trowulan.",
+        "<strong>Sumpah Palapa & Kitab Negarakertagama:</strong> Tekad penyatuan Nusantara oleh Gajah Mada (1336 M) serta karya sastra agung <em>Negarakertagama</em> oleh Mpu Prapanca (1365 M) yang merekam tata negara dan luas wilayah Majapahit.",
+        "<strong>Bhinneka Tunggal Ika & Mitreka Satata:</strong> Semboyan persatuan dari <em>Kitab Sutasoma</em> karya Mpu Tantular serta politik luar negeri persahabatan yang sederajat dengan negara-negara Asia Tenggara."
+      ]
+    };
+
+    /**
+     * ============================================================================
+     * STATE MANAGEMENT PERMAINAN
+     * ============================================================================
+     */
+    const gameState = {
+      lives: GAME_DATA.initialLives,
+      score: 0,
+      currentSceneId: "start",
+      quizAnswered: false,
+      lastFeedback: null,
+      lastFeedbackType: "positive",
+      correctQuizCount: 0
+    };
+
+    // Referensi Elemen DOM
+    const statusHeader = document.getElementById("statusHeader");
+    const heartsDisplay = document.getElementById("heartsDisplay");
+    const chapterDisplay = document.getElementById("chapterDisplay");
+    const scoreDisplay = document.getElementById("scoreDisplay");
+    const progressBar = document.getElementById("progressBar");
+    const gameContainer = document.getElementById("gameContainer");
+
+    /**
+     * ============================================================================
+     * FUNGSI UTILITAS TAMPILAN STATUS BAR
+     * ============================================================================
+     */
+    function updateStatusBar(chapterNum = 1) {
+      statusHeader.style.display = "block";
+
+      // Render ikon hati (nyawa tersisa vs hilang)
+      let heartsHTML = "";
+      for (let i = 1; i <= GAME_DATA.initialLives; i++) {
+        if (i <= gameState.lives) {
+          heartsHTML += `<span class="heart-icon" aria-label="Nyawa aktif">❤️</span>`;
+        } else {
+          heartsHTML += `<span class="heart-icon lost" aria-label="Nyawa hilang">🖤</span>`;
+        }
+      }
+      heartsDisplay.innerHTML = heartsHTML;
+
+      // Update teks babak & skor
+      chapterDisplay.textContent = `Babak ${chapterNum} / ${GAME_DATA.totalChapters}`;
+      scoreDisplay.textContent = gameState.score;
+
+      // Update progress bar
+      const pct = Math.min(100, Math.round((chapterNum / GAME_DATA.totalChapters) * 100));
+      progressBar.style.width = `${pct}%`;
+      progressBar.parentElement.setAttribute("aria-valuenow", pct);
+    }
+
+    /**
+     * ============================================================================
+     * RENDER HALAMAN PEMBUKA (START SCREEN)
+     * ============================================================================
+     */
+    function renderStartScreen() {
+      statusHeader.style.display = "none";
+
+      gameContainer.innerHTML = `
+        <div class="fade-slide-in text-center">
+          <div class="hero-emblem" aria-hidden="true">🏛️</div>
+          <div class="era-pill">Petualangan Edukasi Sejarah Indonesia</div>
+          <h1 class="scene-title" style="border-bottom: none; padding-bottom: 0; margin-bottom: 12px;">
+            Kronik Kejayaan Nusantara
+          </h1>
+          <p class="story-narrative" style="max-width: 640px; margin: 0 auto 18px;">
+            Melangkahlah melintasi lorong waktu sebagai <strong>Arya Dharmaputra</strong>, seorang utusan muda sekaligus penjelajah arsip sejarah yang mengemban misi menjaga kejayaan maritim <em>Kedatuan Sriwijaya</em> hingga kemegahan <em>Kemaharajaan Majapahit</em>.
+          </p>
+
+          <div class="intro-grid">
+            <div class="intro-feature">
+              <strong>🧭 12 Babak Bercabang</strong>
+              Setiap pilihan keputusanmu akan memengaruhi alur diplomasi, skor kejayaan, dan keselamatan misi.
+            </div>
+            <div class="intro-feature">
+              <strong>📜 4 Kuis Sejarah Interaktif</strong>
+              Uji wawasanmu tentang prasasti, Sumpah Palapa, dan kitab kuno lengkap dengan pembahasan sejarah.
+            </div>
+            <div class="intro-feature">
+              <strong>🏆 4 Variasi Akhir Cerita</strong>
+              Raih gelar tertinggi dengan menjaga nyawa (❤️❤️❤️) dan mengumpulkan skor maksimal!
+            </div>
+          </div>
+
+          <button type="button" class="primary-action-btn" id="startGameBtn">
+            <span>Mulai Petualangan Sejarah</span>
+            <span aria-hidden="true">➔</span>
+          </button>
+        </div>
+      `;
+
+      document.getElementById("startGameBtn").addEventListener("click", startNewGame);
+    }
+
+    /**
+     * ============================================================================
+     * MULAI / RESET PERMAINAN BARU
+     * ============================================================================
+     */
+    function startNewGame() {
+      gameState.lives = GAME_DATA.initialLives;
+      gameState.score = 0;
+      gameState.currentSceneId = "scene_1";
+      gameState.quizAnswered = false;
+      gameState.lastFeedback = null;
+      gameState.lastFeedbackType = "positive";
+      gameState.correctQuizCount = 0;
+
+      renderScene("scene_1");
+    }
+
+    /**
+     * ============================================================================
+     * RENDER SCENE CERITA & KUIS INTERAKTIF
+     * ============================================================================
+     */
+    function renderScene(sceneId) {
+      // Cek kondisi Game Over jika nyawa habis
+      if (gameState.lives <= 0) {
+        renderEndingScreen(true);
+        return;
+      }
+
+      // Cek jika menuju layar Ending akhir
+      if (sceneId === "ENDING") {
+        renderEndingScreen(false);
+        return;
+      }
+
+      const scene = GAME_DATA.scenes[sceneId];
+      if (!scene) return;
+
+      gameState.currentSceneId = sceneId;
+      gameState.quizAnswered = false;
+      updateStatusBar(scene.chapter);
+
+      // Bangun HTML feedback dari aksi sebelumnya (jika ada)
+      let feedbackHTML = "";
+      if (gameState.lastFeedback) {
+        const bannerClass = gameState.lastFeedbackType === "positive" ? "feedback-positive" : "feedback-warning";
+        const icon = gameState.lastFeedbackType === "positive" ? "✨" : "⚠️";
+        feedbackHTML = `
+          <div class="feedback-banner ${bannerClass}">
+            <span aria-hidden="true">${icon}</span>
+            <div>${gameState.lastFeedback}</div>
+          </div>
+        `;
+      }
+
+      // Bangun paragraf narasi
+      const paragraphsHTML = scene.paragraphs.map(p => `<p>${p}</p>`).join("");
+
+      // Bangun blok Kuis (jika scene memiliki kuis) atau blok Pilihan Keputusan
+      let interactiveSectionHTML = "";
+
+      if (scene.quiz) {
+        const optionLetters = ["A", "B", "C", "D"];
+        const quizOptionsHTML = scene.quiz.options.map((opt, idx) => `
+          <button type="button" class="choice-btn quiz-opt-btn" data-index="${idx}">
+            <span class="choice-key">${optionLetters[idx]}</span>
+            <span>${opt}</span>
+          </button>
+        `).join("");
+
+        interactiveSectionHTML = `
+          <div class="quiz-card" id="quizSection">
+            <div class="quiz-header-tag">🧠 Ujian Wawasan Sejarah</div>
+            <div class="quiz-question">${scene.quiz.question}</div>
+            <div class="choices-list" id="quizOptionsList">
+              ${quizOptionsHTML}
+            </div>
+            <div id="quizFeedbackArea"></div>
+          </div>
+          <div id="postQuizChoices" style="display: none; margin-top: 22px;">
+            <div class="choices-heading">Tentukan Langkah Berikutnya:</div>
+            <div class="choices-list" id="sceneChoicesList"></div>
+          </div>
+        `;
+      } else {
+        interactiveSectionHTML = `
+          <div style="margin-top: 8px;">
+            <div class="choices-heading">Pilih Tindakanmu:</div>
+            <div class="choices-list" id="sceneChoicesList"></div>
+          </div>
+        `;
+      }
+
+      // Render keseluruhan isi kartu
+      gameContainer.innerHTML = `
+        <div class="fade-slide-in">
+          ${feedbackHTML}
+          <div class="era-pill">⏳ ${scene.era}</div>
+          <h2 class="scene-title">${scene.title}</h2>
+
+          <div class="story-narrative">
+            ${paragraphsHTML}
+          </div>
+
+          <aside class="chronicle-note">
+            <div class="chronicle-note-title">📖 Catatan Kronik Sejarah</div>
+            <div>${scene.chronicle}</div>
+          </aside>
+
+          ${interactiveSectionHTML}
+        </div>
+      `;
+
+      // Pasang event listener untuk pilihan scene
+      renderSceneChoices(scene);
+
+      // Pasang event listener jika scene memiliki kuis
+      if (scene.quiz) {
+        setupQuizInteractions(scene);
+      }
+
+      // Gulir halus ke atas kartu agar nyaman di HP
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /**
+     * ============================================================================
+     * RENDER TOMBOL PILIHAN KEPUTUSAN PADA SCENE
+     * ============================================================================
+     */
+    function renderSceneChoices(scene) {
+      const listEl = document.getElementById("sceneChoicesList");
+      if (!listEl) return;
+
+      const romanNumerals = ["I", "II", "III"];
+      listEl.innerHTML = scene.choices.map((choice, idx) => `
+        <button type="button" class="choice-btn scene-decision-btn" data-choice-idx="${idx}">
+          <span class="choice-key">${romanNumerals[idx] || idx + 1}</span>
+          <span>${choice.text}</span>
+        </button>
+      `).join("");
+
+      const buttons = listEl.querySelectorAll(".scene-decision-btn");
+      buttons.forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = parseInt(btn.getAttribute("data-choice-idx"), 10);
+          handleChoiceSelection(scene.choices[idx]);
+        });
+      });
+    }
+
+    /**
+     * ============================================================================
+     * LOGIKA PENANGANAN PILIHAN KEPUTUSAN PEMAIN
+     * ============================================================================
+     */
+    function handleChoiceSelection(choice) {
+      gameState.score = Math.max(0, gameState.score + (choice.scoreDelta || 0));
+      gameState.lives = Math.max(0, Math.min(GAME_DATA.initialLives, gameState.lives + (choice.lifeDelta || 0)));
+
+      gameState.lastFeedback = choice.feedback || null;
+      gameState.lastFeedbackType = (choice.lifeDelta && choice.lifeDelta < 0) ? "warning" : "positive";
+
+      if (gameState.lives <= 0) {
+        updateStatusBar(GAME_DATA.scenes[gameState.currentSceneId].chapter);
+        renderEndingScreen(true);
+        return;
+      }
+
+      renderScene(choice.nextScene);
+    }
+
+    /**
+     * ============================================================================
+     * LOGIKA INTERAKSI KUIS SEJARAH & PEMBAHASAN
+     * ============================================================================
+     */
+    function setupQuizInteractions(scene) {
+      const quizButtons = document.querySelectorAll(".quiz-opt-btn");
+      const feedbackArea = document.getElementById("quizFeedbackArea");
+      const postQuizChoices = document.getElementById("postQuizChoices");
+
+      quizButtons.forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (gameState.quizAnswered) return;
+          gameState.quizAnswered = true;
+
+          const selectedIdx = parseInt(btn.getAttribute("data-index"), 10);
+          const isCorrect = selectedIdx === scene.quiz.correctIndex;
+
+          // Nonaktifkan semua tombol opsi kuis & beri penanda warna
+          quizButtons.forEach((b, idx) => {
+            b.disabled = true;
+            if (idx === scene.quiz.correctIndex) {
+              b.classList.add("quiz-option-correct");
+            } else if (idx === selectedIdx && !isCorrect) {
+              b.classList.add("quiz-option-wrong");
+            }
+          });
+
+          // Perbarui skor atau nyawa
+          if (isCorrect) {
+            gameState.score += 20;
+            gameState.correctQuizCount += 1;
+          } else {
+            gameState.lives = Math.max(0, gameState.lives - 1);
+          }
+
+          updateStatusBar(scene.chapter);
+
+          // Tampilkan kotak penjelasan sejarah
+          const statusTitle = isCorrect
+            ? `<span style="color: var(--emerald-sage);">✅ Jawaban Benar! (+20 Skor Kejayaan)</span>`
+            : `<span style="color: var(--crimson-royal);">❌ Kurang Tepat! (-1 Nyawa Diplomasi)</span>`;
+
+          const actionButtonHTML = gameState.lives <= 0
+            ? `<button type="button" class="primary-action-btn" id="quizGameOverBtn">Lihat Akhir Perjalanan</button>`
+            : `<button type="button" class="primary-action-btn" id="quizContinueBtn">Lanjutkan Perjalanan ➔</button>`;
+
+          feedbackArea.innerHTML = `
+            <div class="quiz-explanation-box">
+              <div class="quiz-result-status">${statusTitle}</div>
+              <p class="quiz-explanation-text">
+                <strong>Pembahasan Sejarah:</strong> ${scene.quiz.explanation}
+              </p>
+              ${actionButtonHTML}
+            </div>
+          `;
+
+          // Hubungkan tombol lanjut atau game over
+          if (gameState.lives <= 0) {
+            document.getElementById("quizGameOverBtn").addEventListener("click", () => {
+              renderEndingScreen(true);
+            });
+          } else {
+            document.getElementById("quizContinueBtn").addEventListener("click", () => {
+              feedbackArea.querySelector("#quizContinueBtn").style.display = "none";
+              postQuizChoices.style.display = "block";
+              postQuizChoices.classList.add("fade-slide-in");
+              postQuizChoices.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            });
+          }
+        });
+      });
+    }
+
+    /**
+     * ============================================================================
+     * RENDER LAYAR AKHIR (4 VARIASI ENDING + RANGKUMAN SEJARAH + TOMBOL REPLAY)
+     * ============================================================================
+     */
+    function renderEndingScreen(isOutOfLives) {
+      let badgeClass = "";
+      let badgeText = "";
+      let endingTitle = "";
+      let endingStory = "";
+      let emblemIcon = "";
+
+      if (isOutOfLives) {
+        // 4. BAD ENDING / GAME OVER
+        badgeClass = "ending-bad";
+        badgeText = "Bad Ending • Misi Diplomasi Terhenti";
+        endingTitle = "Langkah Terhenti di Persimpangan Sejarah";
+        endingStory = `
+          <p>Kepercayaan para pemangku kepentingan pelabuhan dan keraton telah habis sebelum misi penyatuan diplomasi selesai. Tanpa kehati-hatian dalam memahami adat, aturan pelayaran, dan fakta sejarah, perjalanan <strong>Arya Dharmaputra</strong> terpaksa dihentikan lebih awal.</p>
+          <p>Namun sejarah selalu memberi ruang untuk belajar kembali. Pelajari setiap catatan kronik dan raih kembali kejayaan Nusantara!</p>
+        `;
+        emblemIcon = "🕯️";
+      } else if (gameState.score >= 120) {
+        // 1. GOLDEN ENDING
+        badgeClass = "ending-golden";
+        badgeText = "Golden Ending • Mahapatih Arsip Nusantara";
+        endingTitle = "Kejayaan Abadi dari Suwarnadwipa hingga Wilwatikta";
+        endingStory = `
+          <p>Luar biasa! Dengan kebijaksanaan diplomasi yang nyaris tanpa cela serta penguasaan fakta sejarah yang mendalam, <strong>Arya Dharmaputra</strong> dianugerahi gelar kehormatan tertinggi oleh Keraton Majapahit.</p>
+          <p>Jalur rempah dari Selat Malaka hingga Kepulauan Maluku terlindungi sepenuhnya, prinsip <em>Mitreka Satata</em> mengikat persahabatan lintas samudra, dan semangat <em>Bhinneka Tunggal Ika</em> terukir abadi dalam ingatan generasi Nusantara.</p>
+        `;
+        emblemIcon = "👑";
+      } else if (gameState.score >= 80) {
+        // 2. GOOD ENDING
+        badgeClass = "ending-good";
+        badgeText = "Good Ending • Utusan Bijaksana Nusantara";
+        endingTitle = "Penjaga Stabilitas Jalur Rempah & Budaya";
+        endingStory = `
+          <p>Selamat! Perjalananmu menelusuri jejak kebesaran Sriwijaya dan Majapahit berhasil dituntaskan dengan baik. Sebagian besar aliansi dagang maritim berhasil diamankan dan naskah-naskah penting tersimpan rapi di perpustakaan kerajaan.</p>
+          <p>Namamu dikenang sebagai utusan muda yang berjasa menjaga keharmonisan pelayaran dan kerukunan antarwilayah di Nusantara.</p>
+        `;
+        emblemIcon = "🎖️";
+      } else {
+        // 3. NEUTRAL ENDING
+        badgeClass = "ending-neutral";
+        badgeText = "Neutral Ending • Juru Catat Kronik";
+        endingTitle = "Selamat Kembali ke Dermaga Asal";
+        endingStory = `
+          <p>Engkau berhasil menyelesaikan seluruh babak perjalanan hingga akhir dengan selamat. Meski beberapa peluang diplomasi dan ujian wawasan sejarah belum tercapai secara maksimal, catatan perjalananmu tetap menjadi sumbangan berharga bagi arsip kerajaan.</p>
+          <p>Cobalah bermain kembali untuk meraih skor lebih tinggi dan membuka gelar tertinggi Nusantara!</p>
+        `;
+        emblemIcon = "📜";
+      }
+
+      // Render daftar rangkuman materi pembelajaran
+      const summaryItemsHTML = GAME_DATA.learningSummary.map(item => `<li>${item}</li>`).join("");
+
+      gameContainer.innerHTML = `
+        <div class="fade-slide-in text-center">
+          <div class="hero-emblem" aria-hidden="true">${emblemIcon}</div>
+          <div class="ending-badge ${badgeClass}">${badgeText}</div>
+          <h2 class="scene-title" style="border-bottom: none; padding-bottom: 0;">${endingTitle}</h2>
+
+          <div class="final-stats-box">
+            <div class="stat-pill">
+              <span class="val">${gameState.score}</span>
+              <span class="lbl">Skor Akhir</span>
+            </div>
+            <div class="stat-pill">
+              <span class="val">${gameState.lives} / ${GAME_DATA.initialLives}</span>
+              <span class="lbl">Sisa Nyawa</span>
+            </div>
+            <div class="stat-pill">
+              <span class="val">${gameState.correctQuizCount} / 4</span>
+              <span class="lbl">Kuis Benar</span>
+            </div>
+          </div>
+
+          <div class="story-narrative" style="text-align: left;">
+            ${endingStory}
+          </div>
+
+          <div class="summary-recap">
+            <h3>📚 Rangkuman Pembelajaran Sejarah Nusantara</h3>
+            <ul>
+              ${summaryItemsHTML}
+            </ul>
+          </div>
+
+          <button type="button" class="primary-action-btn" id="replayGameBtn">
+            <span aria-hidden="true">🔄</span>
+            <span>Main Lagi (Replay)</span>
+          </button>
+        </div>
+      `;
+
+      document.getElementById("replayGameBtn").addEventListener("click", startNewGame);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Inisialisasi aplikasi saat halaman dimuat
+    window.addEventListener("DOMContentLoaded", renderStartScreen);
+  </script>
+</body>
+</html>
